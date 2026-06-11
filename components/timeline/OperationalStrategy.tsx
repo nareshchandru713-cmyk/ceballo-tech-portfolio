@@ -1,7 +1,12 @@
 'use client';
 
-import { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import {
+  motion,
+  useScroll,
+  useTransform,
+  type MotionValue,
+} from 'framer-motion';
 import { Compass, PenTool, Cog, Rocket } from 'lucide-react';
 import { SectionLabel } from '@/components/ui/SectionLabel';
 import { SplitHeading } from '@/components/ui/SplitHeading';
@@ -64,6 +69,33 @@ const PHASES = [
 export function OperationalStrategy() {
   const containerRef = useRef<HTMLDivElement>(null);
 
+  // Self-correcting runway: 1px of vertical scroll per 1px of horizontal
+  // travel, so the pin distance always equals the exact width of the three
+  // off-screen panels. Re-measured on every resize; null until mounted
+  // (the CSS 250vh fallback covers SSR and pre-measurement frames).
+  const [trackHeight, setTrackHeight] = useState<number | null>(null);
+
+  // On viewports below lg, horizontal pinning fights native touch scroll —
+  // bypass the tracking math entirely and stack the panels in normal flow.
+  const [isStacked, setIsStacked] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 1023px)');
+    const measure = () => {
+      setIsStacked(mq.matches);
+      setTrackHeight(
+        window.innerHeight + window.innerWidth * (PHASES.length - 1),
+      );
+    };
+    measure();
+    window.addEventListener('resize', measure, { passive: true });
+    mq.addEventListener('change', measure);
+    return () => {
+      window.removeEventListener('resize', measure);
+      mq.removeEventListener('change', measure);
+    };
+  }, []);
+
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ['start start', 'end end'],
@@ -71,64 +103,51 @@ export function OperationalStrategy() {
 
   // Direct 1:1 scroll coupling — Lenis already supplies the inertia, so a
   // spring here would only add lag between scroll input and translation.
-  const x = useTransform(scrollYProgress, [0, 1], ['0%', '-75%']);
+  // clamp keeps the track inside [0%, -75%] even if scroll math ever
+  // reports progress outside [0, 1], so panels can never strand off-screen.
+  const x = useTransform(scrollYProgress, [0, 1], ['0%', '-75%'], {
+    clamp: true,
+  });
 
-  const progressWidth = useTransform(scrollYProgress, [0, 1], ['0%', '100%']);
+  const progressWidth = useTransform(scrollYProgress, [0, 1], ['0%', '100%'], {
+    clamp: true,
+  });
+
+  if (isStacked) {
+    return (
+      <section id="process" ref={containerRef} className="relative bg-ink-900">
+        <div className="relative flex flex-col overflow-hidden bg-gradient-to-b from-ink-950 via-ink-900 to-ink-950 pb-24">
+          <TimelineBackdrop />
+          <TimelineHeader />
+          <ProgressBar progressWidth={progressWidth} />
+
+          <div className="relative z-10 mt-12 flex flex-col gap-16">
+            {PHASES.map((p, i) => (
+              <PhasePanel
+                key={p.n}
+                phase={p}
+                index={i}
+                total={PHASES.length}
+                stacked
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section
       id="process"
       ref={containerRef}
       className="relative bg-ink-900"
-      style={{ height: '250vh' }}
+      style={{ height: trackHeight ?? '250vh' }}
     >
       <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden bg-gradient-to-b from-ink-950 via-ink-900 to-ink-950">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 grid-bg opacity-[0.12]"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-ink-950 to-transparent"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink-950 to-transparent"
-        />
-
-        <div className="relative z-10 mx-auto flex w-full max-w-[1400px] flex-col gap-6 px-4 pt-28 sm:px-8 sm:pt-32">
-          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            <div className="max-w-2xl">
-              <SectionLabel index="CT / 003" title="Operational Strategy" />
-              <SplitHeading
-                as="h2"
-                text="The four-phase execution framework."
-                splitBy="word"
-                className="mt-6 font-display text-fluid-2xl font-medium leading-tight tracking-tight text-slate-150 text-balance sm:text-fluid-3xl"
-              />
-            </div>
-            <p className="max-w-sm text-fluid-sm leading-relaxed text-slate-250/75 md:text-right">
-              A disciplined system that compresses risk, accelerates clarity,
-              and ships production-grade software on a predictable cadence.
-            </p>
-          </div>
-        </div>
-
-        <div className="relative z-10 mx-auto mt-10 flex w-full max-w-[1400px] items-center gap-6 px-4 sm:px-8">
-          <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-wider text-gold-100/85">
-            <span className="h-1.5 w-1.5 rounded-full bg-gold-500" />
-            Phase Progress
-          </div>
-          <div className="relative h-px flex-1 overflow-hidden bg-white/10">
-            <motion.div
-              className="absolute inset-y-0 left-0 bg-gold-shine bg-[length:220%_220%] animate-shine-pan"
-              style={{ width: progressWidth }}
-            />
-          </div>
-          <div className="font-mono text-[10px] uppercase tracking-wider text-slate-450">
-            04 stages
-          </div>
-        </div>
+        <TimelineBackdrop />
+        <TimelineHeader />
+        <ProgressBar progressWidth={progressWidth} />
 
         <div className="relative z-10 mt-8 flex-1 overflow-hidden">
           <motion.div
@@ -144,6 +163,67 @@ export function OperationalStrategy() {
         <ScrollCue />
       </div>
     </section>
+  );
+}
+
+function TimelineBackdrop() {
+  return (
+    <>
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 grid-bg opacity-[0.12]"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-ink-950 to-transparent"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink-950 to-transparent"
+      />
+    </>
+  );
+}
+
+function TimelineHeader() {
+  return (
+    <div className="relative z-10 mx-auto flex w-full max-w-[1400px] flex-col gap-6 px-4 pt-28 sm:px-8 sm:pt-32">
+      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div className="max-w-2xl">
+          <SectionLabel index="CT / 003" title="Operational Strategy" />
+          <SplitHeading
+            as="h2"
+            text="The four-phase execution framework."
+            splitBy="word"
+            className="mt-6 font-display text-fluid-2xl font-medium leading-tight tracking-tight text-slate-150 text-balance sm:text-fluid-3xl"
+          />
+        </div>
+        <p className="max-w-sm text-fluid-sm leading-relaxed text-slate-250/75 md:text-right">
+          A disciplined system that compresses risk, accelerates clarity,
+          and ships production-grade software on a predictable cadence.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function ProgressBar({ progressWidth }: { progressWidth: MotionValue<string> }) {
+  return (
+    <div className="relative z-10 mx-auto mt-10 flex w-full max-w-[1400px] items-center gap-6 px-4 sm:px-8">
+      <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-wider text-gold-100/85">
+        <span className="h-1.5 w-1.5 rounded-full bg-gold-500" />
+        Phase Progress
+      </div>
+      <div className="relative h-px flex-1 overflow-hidden bg-white/10">
+        <motion.div
+          className="absolute inset-y-0 left-0 bg-gold-shine bg-[length:220%_220%] animate-shine-pan"
+          style={{ width: progressWidth }}
+        />
+      </div>
+      <div className="font-mono text-[10px] uppercase tracking-wider text-slate-450">
+        04 stages
+      </div>
+    </div>
   );
 }
 
@@ -189,14 +269,22 @@ function PhasePanel({
   phase,
   index,
   total,
+  stacked = false,
 }: {
   phase: (typeof PHASES)[number];
   index: number;
   total: number;
+  stacked?: boolean;
 }) {
   const Icon = phase.icon;
   return (
-    <div className="relative flex h-full w-screen shrink-0 items-center justify-center px-4 pb-14 sm:px-12 lg:px-24">
+    <div
+      className={
+        stacked
+          ? 'relative flex w-full items-center justify-center px-4 sm:px-12 lg:px-24'
+          : 'relative flex h-full w-screen shrink-0 items-center justify-center px-4 pb-14 sm:px-12 lg:px-24'
+      }
+    >
       <div className="relative grid w-full max-w-5xl grid-cols-1 items-center gap-8 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <div className="flex items-center gap-4">
