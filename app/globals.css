@@ -23,7 +23,9 @@ html,
 body {
   background-color: var(--ink-950);
   color: var(--slate-150);
-  overflow-x: hidden;
+  /* `clip` prevents horizontal scroll without creating a scroll container —
+     `hidden` here silently breaks position:sticky for all descendants. */
+  overflow-x: clip;
 }
 
 html.lenis,

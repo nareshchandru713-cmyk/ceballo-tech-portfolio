@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
-import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { Compass, PenTool, Cog, Rocket } from 'lucide-react';
 import { SectionLabel } from '@/components/ui/SectionLabel';
 import { SplitHeading } from '@/components/ui/SplitHeading';
@@ -69,8 +69,9 @@ export function OperationalStrategy() {
     offset: ['start start', 'end end'],
   });
 
+  // Direct 1:1 scroll coupling — Lenis already supplies the inertia, so a
+  // spring here would only add lag between scroll input and translation.
   const x = useTransform(scrollYProgress, [0, 1], ['0%', '-75%']);
-  const xSmooth = useSpring(x, { stiffness: 110, damping: 26, mass: 0.6 });
 
   const progressWidth = useTransform(scrollYProgress, [0, 1], ['0%', '100%']);
 
@@ -79,7 +80,7 @@ export function OperationalStrategy() {
       id="process"
       ref={containerRef}
       className="relative bg-ink-900"
-      style={{ height: '420vh' }}
+      style={{ height: '250vh' }}
     >
       <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden bg-gradient-to-b from-ink-950 via-ink-900 to-ink-950">
         <div
@@ -129,9 +130,9 @@ export function OperationalStrategy() {
           </div>
         </div>
 
-        <div className="relative z-10 mt-12 flex-1 overflow-hidden">
+        <div className="relative z-10 mt-8 flex-1 overflow-hidden">
           <motion.div
-            style={{ x: xSmooth }}
+            style={{ x }}
             className="flex h-full gpu"
           >
             {PHASES.map((p, i) => (
@@ -139,8 +140,48 @@ export function OperationalStrategy() {
             ))}
           </motion.div>
         </div>
+
+        <ScrollCue />
       </div>
     </section>
+  );
+}
+
+function ScrollCue() {
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-4"
+    >
+      <div className="relative h-px w-16 overflow-hidden bg-white/10">
+        <motion.span
+          className="absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-transparent via-gold-300/90 to-transparent"
+          animate={{ x: [-32, 64] }}
+          transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+        />
+      </div>
+
+      <div className="flex h-9 w-6 items-start justify-center rounded-full border border-gold-500/50 pt-1.5">
+        <motion.span
+          className="h-1.5 w-1 rounded-full bg-gold-300"
+          animate={{ y: [0, 10, 0], opacity: [1, 0.25, 1] }}
+          transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+        />
+      </div>
+
+      <div className="relative h-px w-16 overflow-hidden bg-white/10">
+        <motion.span
+          className="absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-transparent via-gold-300/90 to-transparent"
+          animate={{ x: [-32, 64] }}
+          transition={{
+            duration: 1.8,
+            repeat: Infinity,
+            ease: 'easeInOut',
+            delay: 0.9,
+          }}
+        />
+      </div>
+    </div>
   );
 }
 
@@ -155,8 +196,8 @@ function PhasePanel({
 }) {
   const Icon = phase.icon;
   return (
-    <div className="relative flex h-full w-screen shrink-0 items-start justify-center px-4 sm:px-12 lg:px-24">
-      <div className="relative grid h-full w-full max-w-5xl grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+    <div className="relative flex h-full w-screen shrink-0 items-center justify-center px-4 pb-14 sm:px-12 lg:px-24">
+      <div className="relative grid w-full max-w-5xl grid-cols-1 items-center gap-8 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <div className="flex items-center gap-4">
             <span className="font-mono text-sm uppercase tracking-wider text-gold-300">
