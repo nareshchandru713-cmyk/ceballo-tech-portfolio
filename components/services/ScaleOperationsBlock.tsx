@@ -30,7 +30,7 @@ export function ScaleOperationsBlock() {
       <div className="flex h-full flex-col gap-6 lg:flex-row lg:items-center">
         <div className="flex flex-1 flex-col gap-4">
           <BentoHeader
-            eyebrow="04 / Scale & Reliability"
+            eyebrow="06 / Scale & Reliability"
             title="Infrastructure where APIs lock safely into orchestrated flow."
           />
           <p className="max-w-md text-fluid-sm leading-relaxed text-slate-250/75">

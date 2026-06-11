@@ -27,12 +27,6 @@ export const metadata: Metadata = {
   title: 'Ceballo Tech — Architecting Elite Digital Infrastructure',
   description:
     'Ceballo Tech is a premier software engineering and digital transformation studio engineering high-performance software, beautiful user interfaces, and automated workflows.',
-  icons: {
-    icon: [{ url: '/icon.svg', type: 'image/svg+xml', sizes: 'any' }],
-    apple: [
-      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
-    ],
-  },
   openGraph: {
     title: 'Ceballo Tech — Architecting Elite Digital Infrastructure',
     description:

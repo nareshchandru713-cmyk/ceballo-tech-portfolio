@@ -1,10 +1,13 @@
 'use client';
 
+import { motion } from 'framer-motion';
 import { SectionLabel } from '@/components/ui/SectionLabel';
 import { SplitHeading } from '@/components/ui/SplitHeading';
 import { CoreEngineeringBlock } from './CoreEngineeringBlock';
 import { BlueprintStudioBlock } from './BlueprintStudioBlock';
 import { IntelligenceUnitBlock } from './IntelligenceUnitBlock';
+import { GrowthStackBlock } from './GrowthStackBlock';
+import { DataInsightBlock } from './DataInsightBlock';
 import { ScaleOperationsBlock } from './ScaleOperationsBlock';
 
 export function ServiceMatrix() {
@@ -32,7 +35,7 @@ export function ServiceMatrix() {
             <SectionLabel index="CT / 002" title="Service Matrix" />
             <SplitHeading
               as="h2"
-              text="A unified studio. Four operating layers."
+              text="A unified studio. Two architectural categories."
               splitBy="word"
               className="mt-6 font-display text-fluid-3xl font-medium leading-[1.05] tracking-tight text-slate-150 text-balance"
             />
@@ -44,13 +47,64 @@ export function ServiceMatrix() {
           </p>
         </div>
 
-        <div className="grid auto-rows-fr grid-cols-1 gap-5 lg:grid-cols-6">
+        <CategoryDivider
+          index="Category 01"
+          title="Core Architecture & Design"
+          sub="Web · Mobile · Custom Software · UI/UX"
+        />
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-6">
           <CoreEngineeringBlock />
           <BlueprintStudioBlock />
+        </div>
+
+        <CategoryDivider
+          index="Category 02"
+          title="Automation, Analytics & Optimization"
+          sub="AI · Growth Stack · Business Intelligence · Infrastructure"
+          className="mt-20"
+        />
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-6">
           <IntelligenceUnitBlock />
+          <GrowthStackBlock />
+          <DataInsightBlock />
           <ScaleOperationsBlock />
         </div>
       </div>
     </section>
+  );
+}
+
+function CategoryDivider({
+  index,
+  title,
+  sub,
+  className = '',
+}: {
+  index: string;
+  title: string;
+  sub: string;
+  className?: string;
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-10% 0px' }}
+      transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+      className={`mb-8 flex flex-col gap-3 sm:flex-row sm:items-baseline sm:justify-between ${className}`}
+    >
+      <div className="flex items-center gap-4">
+        <span className="font-mono text-[10px] uppercase tracking-ultra text-gold-500/70">
+          {index}
+        </span>
+        <span className="h-px w-10 bg-gradient-to-r from-gold-500/70 to-transparent" />
+        <h3 className="font-display text-fluid-lg font-medium tracking-tight text-gold-100">
+          {title}
+        </h3>
+      </div>
+      <span className="font-mono text-[10px] uppercase tracking-wider text-slate-450">
+        {sub}
+      </span>
+    </motion.div>
   );
 }

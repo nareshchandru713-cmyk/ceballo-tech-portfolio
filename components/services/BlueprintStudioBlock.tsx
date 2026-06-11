@@ -3,9 +3,16 @@
 import { motion } from 'framer-motion';
 import { BentoCard, BentoHeader } from './BentoCard';
 
+const DELIVERABLES = [
+  'Interactive Wireframes',
+  'High-Fidelity Prototypes',
+  'Design Systems',
+  'Motion Specifications',
+];
+
 export function BlueprintStudioBlock() {
   return (
-    <BentoCard className="lg:col-span-2" index={1}>
+    <BentoCard className="lg:col-span-2 lg:row-span-2" index={1}>
       <div className="flex h-full flex-col gap-6">
         <BentoHeader
           eyebrow="02 / Blueprint Studio"
@@ -13,8 +20,29 @@ export function BlueprintStudioBlock() {
         />
 
         <p className="text-fluid-sm leading-relaxed text-slate-250/75">
-          Wireframes become production interfaces with zero hand-off loss.
+          Highly attractive, interactive wireframes and interfaces built for
+          customer retention — production-ready with zero hand-off loss.
         </p>
+
+        <ul className="flex flex-col gap-2">
+          {DELIVERABLES.map((d, i) => (
+            <motion.li
+              key={d}
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{
+                duration: 0.5,
+                delay: 0.2 + i * 0.07,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+              className="flex items-center gap-3 rounded-xl border border-white/5 bg-white/[0.02] px-4 py-2.5 text-fluid-xs text-slate-250/85 transition-colors group-hover:border-gold-500/15"
+            >
+              <span className="h-1 w-1 rounded-full bg-gold-500" />
+              {d}
+            </motion.li>
+          ))}
+        </ul>
 
         <div className="relative mt-auto h-44 overflow-hidden rounded-2xl border border-white/5 bg-ink-950/60">
           <BlueprintToUIVisual />

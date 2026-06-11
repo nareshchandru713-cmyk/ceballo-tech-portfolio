@@ -32,7 +32,7 @@ export function IntelligenceUnitBlock() {
   }, [revealed]);
 
   return (
-    <BentoCard className="lg:col-span-2" index={2}>
+    <BentoCard className="lg:col-span-2" index={0}>
       <div className="flex h-full flex-col gap-6">
         <BentoHeader
           eyebrow="03 / The Intelligence Unit"
