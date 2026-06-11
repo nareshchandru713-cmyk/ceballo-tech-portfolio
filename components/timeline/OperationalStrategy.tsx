@@ -1,0 +1,232 @@
+'use client';
+
+import { useRef } from 'react';
+import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
+import { Compass, PenTool, Cog, Rocket } from 'lucide-react';
+import { SectionLabel } from '@/components/ui/SectionLabel';
+import { SplitHeading } from '@/components/ui/SplitHeading';
+
+const PHASES = [
+  {
+    n: '01',
+    title: 'Discover & Scope',
+    sub: 'Blueprinting',
+    icon: Compass,
+    body: 'Strategic alignment, technical discovery, and architectural blueprinting. We map every business constraint into engineering deliverables before a single line of code is written.',
+    deliverables: [
+      'Stakeholder interviews',
+      'Architecture sketches',
+      'Risk & cost ledger',
+      'Signed-off scope SOW',
+    ],
+  },
+  {
+    n: '02',
+    title: 'UI/UX Blueprint',
+    sub: 'Visual mapping',
+    icon: PenTool,
+    body: 'Information architecture, journey mapping, and interactive prototypes. Every screen is pressure-tested for conversion, accessibility, and motion fidelity before development opens.',
+    deliverables: [
+      'User journeys & flows',
+      'Lo-fi → hi-fi prototypes',
+      'Motion specification',
+      'Design system handoff',
+    ],
+  },
+  {
+    n: '03',
+    title: 'Agile Build',
+    sub: 'High-velocity sprints',
+    icon: Cog,
+    body: 'Two-week sprints, CI on every commit, demos every Friday. Quality gates, code review, and observability are not afterthoughts — they ship with each release.',
+    deliverables: [
+      'Sprint demos',
+      'Type-safe APIs',
+      'CI/CD pipelines',
+      'Automated test coverage',
+    ],
+  },
+  {
+    n: '04',
+    title: 'Launch & Support',
+    sub: 'Cloud optimization',
+    icon: Rocket,
+    body: 'Zero-downtime deploys, observability dashboards, and a 24/7 reliability rota. We instrument, monitor, and continuously refine in production — long after launch day.',
+    deliverables: [
+      'Cloud deployment',
+      'Dashboards & alerts',
+      'SLA-backed support',
+      'Quarterly roadmap',
+    ],
+  },
+];
+
+export function OperationalStrategy() {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start start', 'end end'],
+  });
+
+  const x = useTransform(scrollYProgress, [0, 1], ['0%', '-75%']);
+  const xSmooth = useSpring(x, { stiffness: 110, damping: 26, mass: 0.6 });
+
+  const progressWidth = useTransform(scrollYProgress, [0, 1], ['0%', '100%']);
+
+  return (
+    <section
+      id="process"
+      ref={containerRef}
+      className="relative bg-ink-900"
+      style={{ height: '420vh' }}
+    >
+      <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden bg-gradient-to-b from-ink-950 via-ink-900 to-ink-950">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 grid-bg opacity-[0.12]"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-ink-950 to-transparent"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink-950 to-transparent"
+        />
+
+        <div className="relative z-10 mx-auto flex w-full max-w-[1400px] flex-col gap-6 px-4 pt-28 sm:px-8 sm:pt-32">
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-2xl">
+              <SectionLabel index="CT / 003" title="Operational Strategy" />
+              <SplitHeading
+                as="h2"
+                text="The four-phase execution framework."
+                splitBy="word"
+                className="mt-6 font-display text-fluid-2xl font-medium leading-tight tracking-tight text-slate-150 text-balance sm:text-fluid-3xl"
+              />
+            </div>
+            <p className="max-w-sm text-fluid-sm leading-relaxed text-slate-250/75 md:text-right">
+              A disciplined system that compresses risk, accelerates clarity,
+              and ships production-grade software on a predictable cadence.
+            </p>
+          </div>
+        </div>
+
+        <div className="relative z-10 mx-auto mt-10 flex w-full max-w-[1400px] items-center gap-6 px-4 sm:px-8">
+          <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-wider text-gold-100/85">
+            <span className="h-1.5 w-1.5 rounded-full bg-gold-500" />
+            Phase Progress
+          </div>
+          <div className="relative h-px flex-1 overflow-hidden bg-white/10">
+            <motion.div
+              className="absolute inset-y-0 left-0 bg-gold-shine bg-[length:220%_220%] animate-shine-pan"
+              style={{ width: progressWidth }}
+            />
+          </div>
+          <div className="font-mono text-[10px] uppercase tracking-wider text-slate-450">
+            04 stages
+          </div>
+        </div>
+
+        <div className="relative z-10 mt-12 flex-1 overflow-hidden">
+          <motion.div
+            style={{ x: xSmooth }}
+            className="flex h-full gpu"
+          >
+            {PHASES.map((p, i) => (
+              <PhasePanel key={p.n} phase={p} index={i} total={PHASES.length} />
+            ))}
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function PhasePanel({
+  phase,
+  index,
+  total,
+}: {
+  phase: (typeof PHASES)[number];
+  index: number;
+  total: number;
+}) {
+  const Icon = phase.icon;
+  return (
+    <div className="relative flex h-full w-screen shrink-0 items-start justify-center px-4 sm:px-12 lg:px-24">
+      <div className="relative grid h-full w-full max-w-5xl grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+        <div className="lg:col-span-5">
+          <div className="flex items-center gap-4">
+            <span className="font-mono text-sm uppercase tracking-wider text-gold-300">
+              {phase.n}
+            </span>
+            <span className="h-px w-16 gold-divider" />
+            <span className="font-mono text-[10px] uppercase tracking-ultra text-slate-450">
+              {phase.sub}
+            </span>
+          </div>
+          <h3 className="mt-4 font-display text-[clamp(2.5rem,1.6rem+3vw,4.5rem)] font-medium leading-[1.02] tracking-tight text-slate-150">
+            {phase.title}
+          </h3>
+          <p className="mt-6 max-w-lg text-fluid-base font-light leading-relaxed text-slate-250/80">
+            {phase.body}
+          </p>
+        </div>
+
+        <div className="lg:col-span-7">
+          <div className="glass-strong relative overflow-hidden rounded-3xl border border-gold-500/15 p-8 shadow-glass">
+            <div className="flex items-center justify-between border-b border-white/5 pb-5">
+              <span className="grid h-12 w-12 place-items-center rounded-2xl border border-gold-500/30 bg-gold-500/5 text-gold-300">
+                <Icon className="h-5 w-5" strokeWidth={1.5} />
+              </span>
+              <span className="font-mono text-[10px] uppercase tracking-ultra text-slate-450">
+                Phase {index + 1} of {total}
+              </span>
+            </div>
+            <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+              {phase.deliverables.map((d, i) => (
+                <motion.li
+                  key={d}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: false, margin: '-15% 0px -15% 0px' }}
+                  transition={{
+                    duration: 0.6,
+                    delay: 0.1 + i * 0.08,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  className="group/item flex items-start gap-3 rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 transition-colors hover:border-gold-500/30"
+                >
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-gold-500" />
+                  <span className="text-fluid-sm text-slate-250/85">{d}</span>
+                </motion.li>
+              ))}
+            </ul>
+
+            <div className="mt-7 flex items-center justify-between border-t border-white/5 pt-5">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-gold-100/70">
+                ⟢ Output handoff
+              </span>
+              <span className="font-mono text-[10px] uppercase tracking-wider text-slate-450">
+                next : {index < total - 1 ? PHASES[index + 1].title : 'production'}
+              </span>
+            </div>
+          </div>
+
+          <div className="mt-6 flex items-center gap-3">
+            {Array.from({ length: total }).map((_, i) => (
+              <span
+                key={i}
+                className={`h-1 flex-1 rounded-full transition-colors ${
+                  i <= index ? 'bg-gold-500' : 'bg-white/10'
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
